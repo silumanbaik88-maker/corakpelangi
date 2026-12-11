@@ -1,7 +1,7 @@
 // Pengaturan portal CORAK4D. Gunakan URL HTTPS untuk dua tombol akses.
 export const PORTAL = {
-  daftar: 'https://corak4d.link/',
-  login: 'https://corak4d.link/',
+  daftar: 'https://corakbatik.org/?Ref=YpHGxiGM',
+  login: 'https://corakbatik.org/',
 
   koleksi: [{
       id: 'utama',
