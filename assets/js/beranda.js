@@ -1,6 +1,6 @@
 import {
   PORTAL
-} from './koleksi.js';
+} from './koleksi.js?v=0bb2274e';
 
 const $ = s => document.querySelector(s);
 const all = s => Array.from(document.querySelectorAll(s));
