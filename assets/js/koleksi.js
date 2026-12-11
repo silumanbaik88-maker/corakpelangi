@@ -1,0 +1,52 @@
+// Pengaturan portal CORAK4D. Gunakan URL HTTPS untuk dua tombol akses.
+export const PORTAL = {
+  daftar: 'https://corak4d.link/',
+  login: 'https://corak4d.link/',
+
+  koleksi: [{
+      id: 'utama',
+      nama: 'Semua kategori',
+      judul: 'Mainkan Game Favoritmu di Sini Setiap Hari!',
+      gambar: '/slot/assets/corak4d-960.webp',
+      alt: 'Naga emas membuka tirai ungu dan memperlihatkan koin CORAK4D',
+      deskripsi: 'Jelajahi koleksi CORAK4D dari fantasi hingga olahraga. Pilih tema untuk melihat gambarnya, lalu daftar atau masuk melalui portal CORAK4D.',
+      kata: 'beranda utama corak4d resmi semua game favorit daftar login akses akun'
+    },
+    {
+      id: 'fantasi',
+      nama: 'Fantasi',
+      judul: 'Terbang Bersama Naga Emas',
+      gambar: '/assets/galeri/fantasi.webp',
+      alt: 'Naga emas terbang di depan istana di atas awan',
+      deskripsi: 'Telusuri dunia naga, istana terapung, dan negeri di atas awan. Simpan tema Fantasi untuk menemukannya lagi di perangkat ini.',
+      kata: 'naga emas fantasi istana langit awan magic dragon'
+    },
+    {
+      id: 'olahraga',
+      nama: 'Olahraga',
+      judul: 'Suasana Stadion di Ujung Jari',
+      gambar: '/assets/galeri/olahraga.webp',
+      alt: 'Bola putih dan hijau di tengah stadion yang terang',
+      deskripsi: 'Lampu stadion menyala dan bola siap bergulir. Pilih tema Olahraga untuk menjelajahi suasana pertandingan sepak bola.',
+      kata: 'olahraga sport sports bola sepakbola sepak bola stadion lapangan'
+    },
+    {
+      id: 'arcade',
+      nama: 'Arcade',
+      judul: 'Arcade dalam Kilau Neon',
+      gambar: '/assets/galeri/arcade.webp',
+      alt: 'Kontroler permainan dengan latar mesin arcade berwarna biru dan ungu',
+      deskripsi: 'Warna neon dan deretan mesin permainan membawa kembali suasana arena arcade. Tandai tema ini jika kamu menyukai gaya permainan klasik.',
+      kata: 'arcade cepat neon konsol joystick gamepad retro mesin klasik'
+    },
+    {
+      id: 'petualangan',
+      nama: 'Petualangan',
+      judul: 'Misteri Peti Zamrud',
+      gambar: '/assets/galeri/petualangan.webp',
+      alt: 'Peti emas dengan ornamen zamrud di dalam gua',
+      deskripsi: 'Ikuti jejak emas di antara bebatuan menuju peti zamrud. Jelajahi tema Petualangan untuk suasana gua tersembunyi dan pencarian harta.',
+      kata: 'petualangan harta karun gua peti zamrud emas adventure'
+    }
+  ]
+};
