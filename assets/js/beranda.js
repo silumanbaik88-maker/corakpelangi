@@ -1,6 +1,6 @@
 import {
   PORTAL
-} from './koleksi.js?v=0bb2274e';
+} from './koleksi.js?v=b7b0c040';
 
 const $ = s => document.querySelector(s);
 const all = s => Array.from(document.querySelectorAll(s));
@@ -155,7 +155,9 @@ function choose(i, update = true) {
     large.src = x.gambar;
     large.alt = x.alt
   }
-  $('#headline').textContent = x.judul;
+  const judulTema = $('#judul-tema');
+  judulTema.hidden = current === 0;
+  judulTema.textContent = current === 0 ? '' : x.judul;
   $('#description').textContent = x.deskripsi;
   $('#current').textContent = current ? x.nama : 'CORAK4D Resmi';
   $('#index').textContent = (current + 1) + ' / ' + items.length;

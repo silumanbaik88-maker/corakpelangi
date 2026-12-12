@@ -6,10 +6,10 @@ export const PORTAL = {
   koleksi: [{
       id: 'utama',
       nama: 'Semua kategori',
-      judul: 'Mainkan Game Favoritmu di Sini Setiap Hari!',
+      judul: 'CORAK4D – Koleksi Game dan Panduan Akses Akun',
       gambar: '/slot/assets/corak4d-960.webp',
       alt: 'Naga emas membuka tirai ungu dan memperlihatkan koin CORAK4D',
-      deskripsi: 'Jelajahi koleksi CORAK4D dari fantasi hingga olahraga. Pilih tema untuk melihat gambarnya, lalu daftar atau masuk melalui portal CORAK4D.',
+      deskripsi: 'Di corakpelangi.com, kamu bisa menjelajahi galeri CORAK4D bertema fantasi, olahraga, arcade, dan petualangan. Pilih tema untuk melihat koleksinya, atau buka portal akun melalui tombol Daftar dan Login.',
       kata: 'beranda utama corak4d resmi semua game favorit daftar login akses akun'
     },
     {
