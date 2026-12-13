@@ -51,7 +51,7 @@
     }
   </script>
   <link rel="amphtml" href="https://corakpelangi.com/slot/">
-  <link rel="stylesheet" href="/assets/css/site.css">
+  <link rel="stylesheet" href="/assets/css/site.css?v=20261214-rtp">
   <script type="module" src="/assets/js/beranda.js?v=b7b0c040"></script>
 </head>
 <body>
@@ -101,15 +101,22 @@
       <button id="openMenu" class="soft" aria-haspopup="dialog"><svg>
           <use href="#menu" />
         </svg><span>Kategori</span></button>
-      <div class="finder">
-        <form role="search" id="cari" autocomplete="off">
-          <input id="query" type="search" placeholder="Cari tema atau kategori game" aria-label="Cari tema atau kategori game"
-            maxlength="100" aria-controls="hasil">
-          <button class="round" aria-label="Cari"><svg>
-              <use href="#search" />
-            </svg></button>
-        </form>
-        <div id="hasil" class="pop" hidden></div>
+      <div class="search-tools">
+        <div class="finder">
+          <form role="search" id="cari" autocomplete="off">
+            <input id="query" type="search" placeholder="Cari tema atau kategori" aria-label="Cari tema atau kategori game"
+              maxlength="100" aria-controls="hasil">
+            <button class="round" aria-label="Cari"><svg>
+                <use href="#search" />
+              </svg></button>
+          </form>
+          <div id="hasil" class="pop" hidden></div>
+        </div>
+        <a class="soft toprtp" href="/rtp/" aria-label="RTP, buka katalog permainan">
+          <svg aria-hidden="true" viewBox="0 0 24 24">
+            <path d="M3 3v16a2 2 0 0 0 2 2h16M8 16v-4m5 4V8m5 8V4" />
+          </svg>RTP
+        </a>
       </div>
       <a class="toplogin" data-access="login" href="https://corakbatik.org/"><svg>
           <use href="#user" />
