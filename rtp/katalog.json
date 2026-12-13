@@ -1,0 +1,11 @@
+{
+  "zonaWaktu": "Asia/Jakarta",
+  "ambangRTP": [
+    60,
+    80,
+    90
+  ],
+  "perHalaman": 24,
+  "jedaRotasi": false,
+  "permainan": []
+}
