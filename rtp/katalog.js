@@ -15,7 +15,7 @@
   const tr = s => s.toLocaleLowerCase('id-ID')
   const format = n => n.toLocaleString('id-ID',{maximumFractionDigits:2}) + '%'
   const parseDate = value => /(Z|[+-]\d\d:\d\d)$/i.test(text(value)) ? Date.parse(value) : NaN
-  const pageLink = '/rtp/katalog.json'
+  const pageLink = '/rtp/katalog.json?v=20261213b'
   const pictures = new Set(['jpg','jpeg','png','webp','avif'])
   let config, source, active = [], stamp = '', page = 0, busy = false, clockSkew = 0
   let selection = '', tab = 0, returnTo, dateFormat
@@ -53,6 +53,7 @@
 
   function photoPath(value) {
     if (!text(value)) return ''
+    if (/^https:\/\/rtpapi\.games\/img\/games\/[a-z0-9-]+\/\d+\.(webp|jpg)$/.test(value)) return value
     try {
       const u = new URL(value,location.origin + '/rtp/')
       if (u.origin !== location.origin || u.username || u.password || !pictures.has(u.pathname.split('.').pop().toLowerCase())) return ''
@@ -123,7 +124,7 @@
     return el
   }
   const search = input('search','Cari permainan')
-  search.placeholder = 'Cari permainan'
+  search.placeholder = 'Cari judul atau provider'
   const box = node('label','search-label')
   box.append(search)
   form.append(box)
@@ -135,11 +136,13 @@
   }
   const filters = [['provider','provider'],['category','kategori'],['badge','badge']].map(([key,label])=>({key,label,el:select('Filter '+label)}))
   const min = input('number','RTP minimal'), max = input('number','RTP maksimal')
+  min.placeholder = '0'
+  max.placeholder = '100'
   const range = node('label')
   range.append('RTP',min,'–',max,'%')
   form.append(range)
   const order = select('Urutkan')
-  order.append(new Option('Urutan katalog',''),new Option('RTP tertinggi','rtp'),new Option('Terbaru','baru'))
+  order.append(new Option('Urutan katalog',''),new Option('RTP tertinggi','rtp'),new Option('Nama A–Z','nama'))
   const reset = button('Reset',()=>{ form.reset(); refilter(); search.focus() })
   form.append(reset)
   const grid = node('div','games')
@@ -167,21 +170,20 @@
   function meter(g) {
     const el = node('div','meter')
     const title = node('b')
-    const dot = node('i')
-    dot.setAttribute('aria-label','Aktif')
-    title.append(dot,'RTP',node('strong','',format(g.value)))
+    title.append('RTP',node('strong','',format(g.value)))
     const track = node('div'),bar = node('span')
     bar.style.width = g.value+'%'
     bar.style.background = ['#ff7283','#ffbd55','#5abfff','#51e8b6'][thresholds.filter(x=>g.value >= x).length]
     track.append(bar)
     const updated = node('small','',dateFormat.format(g.at))
-    updated.title = 'Pembaruan editorial terakhir'
+    updated.title = 'Waktu pengambilan data dari RTP CORAK4D'
     el.append(title,track,updated)
     return el
   }
   function photo(g) {
     const img = node('img')
     img.alt = ''
+    img.referrerPolicy = 'no-referrer'
     img.loading = 'lazy'
     img.decoding = 'async'
     img.onerror = () => {
@@ -206,7 +208,17 @@
     el.dataset.slug = g.slug
     el.setAttribute('aria-haspopup','dialog')
     const art = node('div','art')
-    art.append(photo(g),badges(g),node('span','over',g.patterns.length ? 'KLIK POLA' : 'LIHAT INFO'))
+    const cover=photo(g)
+    cover.addEventListener('load',()=>{
+      if (Math.abs(cover.naturalWidth/cover.naturalHeight-1) > 0.07) {
+        const backdrop=cover.cloneNode()
+        backdrop.className='blur'
+        backdrop.setAttribute('aria-hidden','true')
+        art.prepend(backdrop)
+        cover.className='contain'
+      }
+    },{once:true})
+    art.append(cover,badges(g),node('span','over',g.patterns.length ? 'LIHAT POLA' : 'LIHAT INFO'))
     const detail = node('div','details')
     detail.append(node('small','',g.provider),node('h3','',g.name),meter(g))
     el.append(art,detail)
@@ -214,6 +226,7 @@
   }
   function draw() {
     empty.hidden = !!active.length
+    $('#memuat').hidden = true
     total.hidden = form.hidden = grid.hidden = !active.length
     notice.hidden = paging.hidden = true
     const term = tr(search.value.trim())
@@ -223,20 +236,25 @@
       filters.every(({key,el})=>!el.value || g[key] === el.value)
     )
     if (order.value === 'rtp') rows.sort((a,b)=>b.value - a.value)
-    if (order.value === 'baru') rows.sort((a,b)=>b.initial - a.initial)
+    if (order.value === 'nama') rows.sort((a,b)=>a.name.localeCompare(b.name,'id',{numeric:true}))
     const size = Math.max(1,Math.min(70,Math.floor(Number(config.perHalaman)||24)))
     const last = Math.max(0,Math.ceil(rows.length/size)-1)
     page = Math.min(last,Math.max(page,0))
     const focused = document.activeElement?.dataset?.slug
     grid.replaceChildren(...rows.slice(page*size,(page+1)*size).map(card))
     if (focused) grid.querySelector('[data-slug="'+focused+'"]')?.focus({preventScroll:true})
-    total.textContent = rows.length + ' permainan'
+    total.textContent = rows.length + ' permainan · ' + new Set(rows.map(g=>g.provider)).size + ' provider'
     if (!rows.length && active.length) {
       notice.hidden = false
       notice.textContent = 'Tidak ada hasil. Ubah kata pencarian atau reset filter.'
     }
     if (last) {
-      const go = n=>{page=n;draw();grid.firstElementChild?.focus()}
+      const go = n=>{
+        page=n
+        draw()
+        grid.scrollIntoView({block:'start',behavior:'instant'})
+        grid.firstElementChild?.focus({preventScroll:true})
+      }
       const back=button('Sebelumnya',()=>go(page-1)),forward=button('Berikutnya',()=>go(page+1))
       back.disabled = page === 0
       forward.disabled = page === last
@@ -286,7 +304,7 @@
     title.id='game-title'
     summary.append(node('small','',g.provider),title,badges(g),meter(g))
     intro.append(photo(g),summary)
-    sheet.append(close,node('p','eyebrow','INFO TERUPDATE'),intro)
+    sheet.append(close,node('p','eyebrow','DETAIL PERMAINAN'),intro)
     if (g.next) sheet.append(node('p','rtp-time','Pembaruan editorial berikutnya · '+dateFormat.format(g.next)))
     const choices = node('div','rail'),body = node('article')
     const buttons = []
@@ -297,7 +315,7 @@
       if (!group) {
         body.append(node('h3','','Informasi permainan'))
         if (g.category) body.append(node('p','','Kategori · '+g.category))
-        body.append(node('p','',g.info || 'Angka RTP dalam katalog ini ditentukan oleh tim editorial CORAK4D.'))
+        body.append(node('p','',g.info || 'Angka dan pola disalin dari halaman RTP CORAK4D pada 13 Desember 2026. Angka di sumber bisa berubah. Katalog ini tidak diperbarui secara otomatis.'))
         return
       }
       body.append(node('h3','',group.judul))
@@ -366,6 +384,7 @@
       } else refresh()
     } catch {
       if (!config) {
+        $('#memuat').hidden=true
         notice.hidden=false
         notice.textContent='Data katalog belum bisa dimuat. '
         notice.append(button('Coba lagi',load,'action'))
