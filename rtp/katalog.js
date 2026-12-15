@@ -365,6 +365,26 @@
     draw()
     syncDialog()
   }
+  // Kartu yang muncul setelah navigasi awal bisa menggeser bagian panduan.
+  const guideCancelEvents = ['wheel', 'touchstart', 'keydown', 'pointerdown', 'hashchange', 'pagehide']
+  let pendingGuide = location.hash === '#faq'
+  function cancelGuideJump() {
+    pendingGuide = false
+    for (const type of guideCancelEvents) window.removeEventListener(type, cancelGuideJump)
+  }
+  if (pendingGuide) {
+    for (const type of guideCancelEvents) {
+      window.addEventListener(type, cancelGuideJump, { passive: true })
+    }
+  }
+  function alignInitialGuide() {
+    if (!pendingGuide) return
+    cancelGuideJump()
+    if (location.hash === '#faq') {
+      $('#faq')?.scrollIntoView({ block: 'start', behavior: 'instant' })
+    }
+  }
+
   async function load() {
     if (busy || document.hidden) return
     busy = true
@@ -381,6 +401,7 @@
         config=data
         source=raw
         refresh(true)
+        if (pendingGuide) requestAnimationFrame(alignInitialGuide)
       } else refresh()
     } catch {
       if (!config) {
