@@ -53,6 +53,19 @@
   <link rel="amphtml" href="https://corakpelangi.com/slot/">
   <link rel="stylesheet" href="/assets/css/site.css?v=20261214-rtp">
   <script type="module" src="/assets/js/beranda.js?v=b7b0c040"></script>
+  <style>
+    .access-row {display:flex;align-items:center;justify-content:space-between;gap:16px}
+    .access-row .crumb {min-width:0}
+    .access-row .verify-link {flex:none;min-height:44px;padding:10px 18px;background:#065541;color:white;border:1px solid #084d3d}
+    .verify-link svg {width:20px;height:20px;stroke:#ffda85;fill:none;stroke-width:2}
+    .access-row .verify-link:hover {background:#073d32}
+    .verify-link:focus-visible {outline:3px solid #b97710;outline-offset:3px}
+    @media(max-width:560px){
+      .access-row {display:block;padding-bottom:14px}
+      .access-row .crumb {padding:12px 0}
+      .access-row .verify-link {width:100%}
+    }
+  </style>
 </head>
 <body>
   <a href="#isi" class="skip">Lewati ke galeri</a>
@@ -129,11 +142,19 @@
     <nav class="wrap nav" id="kategori" aria-label="Kategori utama"></nav>
   </header>
   <main id="isi" class="wrap">
+    <div class="access-row">
     <div class="crumb"><a href="#utama">Beranda</a><svg>
         <use href="#right" />
       </svg><a href="#koleksi">Koleksi game</a><svg>
         <use href="#right" />
       </svg><span id="current">CORAK4D Resmi</span></div>
+      <a class="soft verify-link" href="/cek/">
+        <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 2 3.5 5.5V11c0 5.2 3.8 9.1 8.5 11 4.7-1.9 8.5-5.8 8.5-11V5.5Z"/>
+          <path d="m8 12 2.7 2.7L16 9.4"/>
+        </svg>Cek Link Resmi
+      </a>
+    </div>
     <div class="product">
       <section class="gallery" aria-label="Galeri CORAK4D">
         <div id="thumbs" aria-label="Pilih gambar"></div>
