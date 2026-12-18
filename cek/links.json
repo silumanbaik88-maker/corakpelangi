@@ -10,5 +10,35 @@
     "nama": "Informasi RTP",
     "url": "https://corakpelangi.com/rtp/",
     "aktif": true
+  },
+  {
+    "id": "aplikasi",
+    "nama": "Aplikasi",
+    "url": "https://ruangmasuk.com/biolink.php?slug=corakapk",
+    "aktif": true
+  },
+  {
+    "id": "luckyspin",
+    "nama": "Luckyspin",
+    "url": "https://luckyspincorak4d.com/",
+    "aktif": true
+  },
+  {
+    "id": "facebook",
+    "nama": "Facebook",
+    "url": "https://www.facebook.com/corak4d.digital/",
+    "aktif": true
+  },
+  {
+    "id": "instagram",
+    "nama": "Instagram",
+    "url": "https://www.instagram.com/corak_ofc/",
+    "aktif": true
+  },
+  {
+    "id": "facebook-page",
+    "nama": "Facebook Page",
+    "url": "https://www.facebook.com/profile.php?id=61597255858068",
+    "aktif": true
   }
 ]

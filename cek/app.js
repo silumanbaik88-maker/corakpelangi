@@ -1,5 +1,6 @@
 function normalize(raw){
  const s=raw.trim().replace(/^https:\/\//i,'');
+ if(["ruangmasuk.com/biolink.php?slug=corakapk","www.facebook.com/corak4d.digital/","www.facebook.com/profile.php?id=61597255858068"].includes(s))return 'https://'+s;
  if(!/^(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}(?:\/[a-z0-9_~-]+)*\/?$/i.test(s))return null;
  const [host,...path]=s.split('/');
  return 'https://'+host.toLowerCase()+'/'+path.join('/');
@@ -16,7 +17,7 @@ function validate(data){
 }
 async function start(){
  const $=s=>document.querySelector(s),out=$('output'),list=$('#items'),modal=$('dialog');
- const res=await fetch('links.json',{cache:'no-store'});
+ const res=await fetch('links.json?v=3',{cache:'no-store'});
  if(!res.ok)throw Error();
  const links=validate(await res.json()).filter(l=>l.aktif);
  const params=new URLSearchParams(location.search);

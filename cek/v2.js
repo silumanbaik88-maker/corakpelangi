@@ -1,5 +1,6 @@
 function normalize(raw){
  const s=raw.trim().replace(/^https:\/\//i,'');
+ if(["ruangmasuk.com/biolink.php?slug=corakapk","www.facebook.com/corak4d.digital/","www.facebook.com/profile.php?id=61597255858068"].includes(s))return 'https://'+s;
  if(!/^(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}(?:\/[a-z0-9_~-]+)*\/?$/i.test(s))return null;
  const [host,...path]=s.split('/');
  return 'https://'+host.toLowerCase()+'/'+path.join('/');
@@ -57,13 +58,13 @@ function inspectValue(value,links,book){
  if(!host.includes('.')||/\s/.test(host))return ['wait','Masukkan link lengkap, nomor WhatsApp, atau @username Telegram.'];
  const domains=links.map(l=>l.url.split('/')[2]);
  if(!domains.includes(host)&&domains.some(d=>{
- const name=d.split('.')[0];return host.includes(d)||host.includes(name)||host.split('.').some(part=>similar(part,name))
+ const name=d.replace(/^www\./,'').split('.')[0];return host.includes(d)||host.includes(name)||host.split('.').some(part=>similar(part,name))
  }))return suspicious;
  return ['wait','Link tidak terdaftar. Hanya alamat lengkap yang cocok dengan direktori yang dapat diverifikasi.'];
 }
 async function start(){
  const $=s=>document.querySelector(s),out=$('output'),list=$('#items'),modal=$('dialog');
- const res=await fetch('links.json',{cache:'no-store'});
+ const res=await fetch('links.json?v=3',{cache:'no-store'});
  if(!res.ok)throw Error();
  const links=validate(await res.json()).filter(l=>l.aktif);
  const params=new URLSearchParams(location.search);
@@ -73,13 +74,16 @@ async function start(){
   out.textContent='Tujuan QR tidak aktif. Pilih link dari direktori.';
  }
  if(!links.length)list.textContent='Belum ada alamat yang diterbitkan.';
- const book=await fetch('contacts.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error();return r.json()}).catch(()=>({}));
+ const book=await fetch('contacts.json?v=3',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error();return r.json()}).catch(()=>({}));
  for(const type of ['WhatsApp','Telegram']){
   const values=book[type]||[];
   const row=document.createElement('div');row.className='row';
   const label=document.createElement('b');label.textContent=type;
   row.append(label);
   const desc=document.createElement('div');desc.textContent=values.join(' • ')||'Belum tersedia';row.append(desc);
+  if(type==='Telegram'&&values.length===1&&contact(values[0])?.[0]==='Telegram'){
+   const bot=document.createElement('a');bot.textContent=values[0];bot.href='https://t.me/'+contact(values[0])[1].slice(1);desc.replaceChildren(bot);
+  }
   $('#contacts').append(row);
  }
  if(book.WhatsApp?.length){
