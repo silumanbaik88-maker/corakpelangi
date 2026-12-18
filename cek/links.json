@@ -1,0 +1,14 @@
+[
+  {
+    "id": "utama",
+    "nama": "Website Utama",
+    "url": "https://corakpelangi.com/",
+    "aktif": true
+  },
+  {
+    "id": "rtp",
+    "nama": "Informasi RTP",
+    "url": "https://corakpelangi.com/rtp/",
+    "aktif": true
+  }
+]

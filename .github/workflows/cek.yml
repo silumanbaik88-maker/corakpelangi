@@ -1,0 +1,31 @@
+name: Cek ketersediaan CORAK4D
+on:
+  schedule:
+    - cron: '23 */6 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  cek:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Periksa halaman dan tujuan aktif
+        run: |
+          python3 - <<'PY'
+          import json, re, subprocess, sys
+          links = json.load(open("cek/links.json"))
+          errors = []
+          for url in ["https://corakpelangi.com/cek/"] + [l["url"] for l in links if l["aktif"]]:
+              if not re.fullmatch(r'https://corakpelangi\.com/[A-Za-z0-9_~/-]*', url):
+                  print("Lewati alamat di luar corakpelangi.com")
+                  continue
+              result = subprocess.run(["curl","--silent","--show-error","--max-time","12","--retry","1","--output","/dev/null","--write-out","%{http_code}",url],capture_output=True,text=True)
+              print(url, result.stdout)
+              if result.returncode or not result.stdout.startswith("2"):
+                  errors.append(url)
+          sys.exit(bool(errors))
+          PY
