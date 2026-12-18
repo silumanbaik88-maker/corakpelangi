@@ -6,6 +6,12 @@
     "aktif": true
   },
   {
+    "id": "lapor",
+    "nama": "Formulir laporan privat",
+    "url": "https://cek.corakpelangi.com/",
+    "aktif": true
+  },
+  {
     "id": "rtp",
     "nama": "Informasi RTP",
     "url": "https://corakpelangi.com/rtp/",

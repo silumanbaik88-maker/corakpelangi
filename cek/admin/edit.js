@@ -21,6 +21,6 @@ form.onsubmit=async e=>{
  }catch(err){msg.textContent=err.message;return}
  try{await navigator.clipboard.writeText(box.value);msg.textContent='JSON disalin. Lanjutkan di GitHub.'}catch{box.select();msg.textContent='Salin teks yang dipilih lalu buka GitHub.'}
 };
-fetch('../links.json?v=3',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error();return r.json()}).then(data=>{
+fetch('../links.json?v=4',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error();return r.json()}).then(data=>{
  validate(data).forEach(add);form.hidden=false;document.querySelector('#loading').remove()
 }).catch(()=>document.querySelector('#loading').textContent='Direktori gagal dimuat. Periksa links.json di GitHub.');

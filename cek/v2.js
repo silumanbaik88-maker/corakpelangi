@@ -64,7 +64,7 @@ function inspectValue(value,links,book){
 }
 async function start(){
  const $=s=>document.querySelector(s),out=$('output'),list=$('#items'),modal=$('dialog');
- const res=await fetch('links.json?v=3',{cache:'no-store'});
+ const res=await fetch('links.json?v=4',{cache:'no-store'});
  if(!res.ok)throw Error();
  const links=validate(await res.json()).filter(l=>l.aktif);
  const params=new URLSearchParams(location.search);
@@ -88,7 +88,7 @@ async function start(){
  }
  if(book.WhatsApp?.length){
   $('#waReport').href='https://wa.me/'+book.WhatsApp[0].replace(/\D/g,'')+'?text='+encodeURIComponent('Halo, saya ingin melaporkan dugaan penipuan terkait CORAK4D.');
- }else $('#report').hidden=true;
+ }else $('#waReport').hidden=true;
  $('#verify button').disabled=false;
  const field=$('#verify input');
  function show(state,message){out.className=state;out.textContent=message}
