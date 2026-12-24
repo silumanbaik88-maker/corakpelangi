@@ -3,29 +3,94 @@ on:
   schedule:
     - cron: '23 */6 * * *'
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/cek.yml']
+
 permissions:
   contents: read
+
 jobs:
   cek:
     runs-on: ubuntu-latest
     timeout-minutes: 3
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - name: Periksa halaman dan tujuan aktif
         run: |
-          python3 - <<'PY'
-          import json, re, subprocess, sys
-          links = json.load(open("cek/links.json"))
-          errors = []
-          for url in ["https://corakpelangi.com/cek/"] + [l["url"] for l in links if l["aktif"]]:
-              if not re.fullmatch(r'https://corakpelangi\.com/[A-Za-z0-9_~/-]*', url):
-                  print("Lewati alamat di luar corakpelangi.com")
-                  continue
-              result = subprocess.run(["curl","--silent","--show-error","--max-time","12","--retry","1","--output","/dev/null","--write-out","%{http_code}",url],capture_output=True,text=True)
-              print(url, result.stdout)
-              if result.returncode or not result.stdout.startswith("2"):
-                  errors.append(url)
-          sys.exit(bool(errors))
+          python3 -u - <<'PY'
+          import json
+          import os
+          import re
+          import subprocess
+          import time
+          from concurrent.futures import ThreadPoolExecutor
+          from datetime import datetime
+          from pathlib import Path
+          from zoneinfo import ZoneInfo
+
+          wib = ZoneInfo("Asia/Jakarta")
+          origin = "https://corakpelangi.com"
+          links = json.loads(Path("cek/links.json").read_text(encoding="utf-8"))
+          active = [link["url"] for link in links if link["aktif"]]
+          local = [url for url in active if re.fullmatch(r"https://corakpelangi\.com/[A-Za-z0-9_~/-]*", url)]
+          urls = list(dict.fromkeys([origin + "/cek/", *local]))
+          skipped = len(active) - len(local)
+          delays = (0, 8, 20)
+          headers = ("server", "cf-ray", "cf-cache-status", "age", "x-github-request-id", "x-cache")
+          output = "\n".join(["%{http_code}", "%{time_total}", *("%header{" + h + "}" for h in headers)])
+          causes = {6: "DNS", 7: "koneksi", 28: "timeout", 35: "TLS", 60: "sertifikat"}
+
+          def check(url):
+              history = []
+              for attempt, delay in enumerate(delays, 1):
+                  time.sleep(delay)
+                  # GET biasa, tanpa mengikuti pengalihan ke alamat lain.
+                  result = subprocess.run([
+                      "curl", "-q", "--silent", "--connect-timeout", "5", "--max-time", "12",
+                      "--output", "/dev/null", "--write-out", output, "--", url,
+                  ], capture_output=True, text=True, errors="replace")
+                  code, seconds, *values = (result.stdout + "\n\n").split("\n")
+                  ok = result.returncode == 0 and code.startswith("2")
+                  status = code or "000"
+                  if result.returncode:
+                      status = f"curl {result.returncode} ({causes.get(result.returncode, 'jaringan')})"
+                  history.append(status)
+                  # Batasi log pada penanda respons publik. Jangan cetak cookie atau isi halaman.
+                  info = " ".join(
+                      f"{key}={val}" for key, val in zip(headers, values)
+                      if re.fullmatch(r"[a-zA-Z0-9_.:/ -]{1,96}", val)
+                  )
+                  now = datetime.now(wib).strftime("%Y-%m-%d %H:%M:%S")
+                  print(f"{now} WIB | {url} | {attempt}/{len(delays)} | {status} | {seconds}s | {info}")
+                  if ok:
+                      break
+              return ok, history, seconds
+
+          with ThreadPoolExecutor(max_workers=4) as pool:
+              results = list(pool.map(check, urls))
+
+          failed = 0
+          rows = [
+              "## Ketersediaan corakpelangi.com",
+              f"{datetime.now(wib):%d-%m-%Y %H:%M:%S} WIB · {skipped} tautan aktif di luar cakupan dilewati",
+              "",
+              "| Halaman | Hasil | Riwayat respons | Durasi terakhir |",
+              "| --- | --- | --- | ---: |",
+          ]
+          for url, (ok, history, seconds) in zip(urls, results):
+              path = url.removeprefix(origin)
+              trail = " → ".join(history)
+              label = "Normal" if len(history) == 1 else "Pulih"
+              if not ok:
+                  failed += 1
+                  label = "Gagal"
+                  print(f"::error title=Halaman gagal diakses::{url} setelah {len(history)} percobaan ({trail})")
+              rows.append(f"| [{path}]({url}) | {label} | {trail} | {seconds or '0'} s |")
+
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
+              print("\n".join(rows), file=summary)
+          raise SystemExit(1 if failed else 0)
           PY
